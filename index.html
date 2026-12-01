@@ -54,7 +54,7 @@ canvas{display:block;width:100%;aspect-ratio:160/144;image-rendering:pixelated;b
 .ab div{text-align:center;font:600 13px Rubik;color:#2b2f86}
 .ab button{width:58px;height:58px;touch-action:none;border-radius:50%;border:0;background:var(--acc);box-shadow:0 4px 0 #4f0f22;display:block;margin-bottom:4px}
 .ab div:first-child{margin-top:26px}
-.ss{display:flex;justify-content:center;gap:22px;margin-top:20px}
+.ss{display:flex;justify-content:center;gap:18px;margin-top:20px}
 .ss div{text-align:center;font:600 11px Rubik;color:#2b2f86;transform:rotate(-24deg)}
 .ss button{touch-action:none;width:48px;height:14px;border-radius:8px;border:0;background:#8a8c94;box-shadow:0 2px 0 #55575e;display:block;margin:0 auto 4px}
 .gb button{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -109,6 +109,7 @@ kbd{font:12px "Press Start 2P",monospace;background:var(--bg);padding:2px 6px;bo
       </div>
       <div class="ss">
         <div><button data-k="select" aria-label="Missioni"></button>MISSIONI</div>
+        <div><button data-k="music" aria-label="Musica sì o no"></button><span id="musLbl">MUSICA</span></div>
         <div><button data-k="start" aria-label="Raccolta"></button>RACCOLTA</div>
       </div>
     </div>
@@ -123,6 +124,7 @@ kbd{font:12px "Press Start 2P",monospace;background:var(--bg);padding:2px 6px;bo
         <li>Muoviti con le <kbd>frecce</kbd> o <kbd>WASD</kbd>, oppure con la croce.</li>
         <li><b>A</b> (<kbd>Z</kbd> o <kbd>Spazio</kbd>): parla, leggi, conferma.</li>
         <li><b>B</b> (<kbd>X</kbd>): indietro.</li>
+        <li><b>MUSICA</b> (<kbd>N</kbd>): accende o spegne le tarantelle.</li>
         <li><b>MISSIONI</b> (<kbd>M</kbd>): cosa c'è da fare. <b>RACCOLTA</b> (<kbd>Invio</kbd>): le tue creature. Con ◄ ► passi da una all'altra.</li>
         <li>Dal telefono: tieni il dito sulla croce e fallo scivolare per cambiare direzione.</li>
       </ul>
@@ -277,7 +279,7 @@ const NPC=[
 /* ---------- input ---------- */
 const DV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const held=new Set(),press=[];
-const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right',z:'a',Z:'a',m:'select',M:'select',' ':'a',x:'b',X:'b',Backspace:'b',Escape:'b',Enter:'start'};
+const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right',z:'a',Z:'a',m:'select',M:'select',n:'music',N:'music',' ':'a',x:'b',X:'b',Backspace:'b',Escape:'b',Enter:'start'};
 addEventListener('keydown',e=>{const k=KM[e.key];if(!k||e.target.tagName==='INPUT'||(e.target.closest&&e.target.closest('.btn')))return;e.preventDefault();audio();if(!e.repeat)press.push(k);if(DV[k])held.add(k)});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)held.delete(k)});
 document.querySelectorAll('.gb button').forEach(b=>{const k=b.dataset.k;
@@ -293,9 +295,52 @@ pad.addEventListener('pointermove',e=>{if(padDir!==null||e.pressure>0)setPad(pad
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>pad.addEventListener(t,()=>setPad(null)));
 document.getElementById('gb').addEventListener('contextmenu',e=>e.preventDefault());
 let AC=null;
-function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function audio(){if(AC){try{if(AC.state==='suspended')AC.resume()}catch(e){}return}try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
 function beep(f,d=.06,t='square',v=.05){if(!AC)return;try{const o=AC.createOscillator(),gn=AC.createGain();o.type=t;o.frequency.value=f;gn.gain.value=v;o.connect(gn);gn.connect(AC.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 const jingle=ns=>ns.forEach((f,i)=>setTimeout(()=>beep(f,.12),i*110));
+
+/* ---------- musica: tarantelle in stile suoneria polifonica ---------- */
+// Brani originali in 6/8: 8 battute, una nota per croma ("-" = tieni, "." = pausa).
+const SONGS=[
+{n:'Tarantella della piazza',bpm:440,ch:'Am E Am E Dm Am E Am',m:'A4 C5 E5 E5 D5 C5 B4 - G#4 E4 G#4 B4 C5 B4 A4 C5 E5 A5 G#5 - E5 D5 C5 B4 D5 F5 A5 A5 G5 F5 E5 - C5 E5 D5 C5 B4 C5 D5 E5 D5 B4 A4 - - A4 . .'},
+{n:'Pizzica di Gina',bpm:460,ch:'Dm A Dm A Gm Dm A Dm',m:'D5 - F5 E5 D5 C#5 E5 - A4 A4 C#5 E5 F5 E5 D5 A4 D5 F5 E5 - C#5 A4 B4 C#5 Bb4 D5 G5 G5 F5 D5 A5 - F5 D5 F5 A5 E5 C#5 A4 C#5 E5 G5 F5 E5 D5 - . .'},
+{n:'Ballo del folletto',bpm:450,ch:'Em B Em B Am Em B Em',m:'B4 E5 E5 G5 F#5 E5 D#5 - B4 F#4 B4 D#5 E5 F#5 G5 A5 G5 F#5 F#5 - D#5 B4 D#5 F#5 A5 - E5 C5 E5 A5 G5 F#5 E5 B4 E5 G5 F#5 E5 D#5 B4 C5 D#5 E5 - - E5 . .'},
+{n:'Festa a Vaste',bpm:430,ch:'Gm D Gm D Cm Gm D Gm',m:'G4 Bb4 D5 G5 F#5 G5 A5 - F#5 D5 C5 A4 Bb4 D5 G5 Bb5 A5 G5 F#5 G5 A5 D5 - . C5 Eb5 G5 G5 F5 Eb5 D5 - Bb4 G4 Bb4 D5 C5 Bb4 A4 F#4 A4 C5 Bb4 A4 G4 - . .'}];
+const BATTLE={n:'Sfida',bpm:560,ch:'Am G F E',m:'A5 G5 E5 A5 G5 E5 G5 F5 D5 G5 F5 D5 F5 E5 C5 F5 E5 C5 E5 F5 G#5 B5 G#5 E5'};
+const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const midi=s=>{const m=s.match(/^([A-G])(#|b)?(\d)$/);return 12*(+m[3]+1)+NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function parseSong(sg){const t=sg.m.trim().split(/\s+/),ev=[];t.forEach((x,i)=>{if(x==='-'||x==='.')return;let len=1;while(t[i+len]==='-')len++;ev[i]={n:midi(x),len}});
+ const ch=sg.ch.split(' ').map(c=>{const m=c.match(/^([A-G])(#|b)?(m?)$/),r=NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return{r:48+r+(r>7?-12:0),minor:!!m[3]}});
+ return{len:t.length,ev,ch,dur:60/sg.bpm,name:sg.n}}
+const TRACKS=SONGS.map(parseSong),BTRACK=parseSong(BATTLE);
+let musOn=true;try{musOn=localStorage.getItem('pp-musica')!=='off'}catch(e){}
+const MU={cur:null,kind:'',step:0,next:0,loops:0,last:-1,gain:null,noise:null,timer:0};
+function musInit(){if(!AC||MU.gain)return;MU.gain=AC.createGain();MU.gain.gain.value=musOn?1:0;MU.gain.connect(AC.destination);
+ const b=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;MU.noise=b;
+ MU.timer=setInterval(musTick,25)}
+function voice(f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setValueAtTime(v,t+Math.max(.01,d*.6));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(MU.gain);o.start(t);o.stop(t+d+.03)}
+function tamb(t,v){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=MU.noise;f.type='highpass';f.frequency.value=6500;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);s.connect(f);f.connect(g);g.connect(MU.gain);s.start(t);s.stop(t+.08)}
+function playStep(tr,i,t){const d=tr.dur,e=tr.ev[i],bar=Math.floor(i/6)%tr.ch.length,b=i%6,c=tr.ch[bar];
+ if(e){voice(hz(e.n),t,d*e.len*.95,'square',.032);voice(hz(e.n-12),t,d*e.len*.9,'triangle',.02)}
+ const third=c.minor?3:4;
+ if(b===0||b===3){[0,third,7].forEach(iv=>voice(hz(c.r+12+iv),t,d*.8,'square',.009))}
+ if(b===0)voice(hz(c.r),t,d*2.6,'triangle',.07);if(b===3)voice(hz(c.r+7),t,d*2.6,'triangle',.06);if(b===5)voice(hz(c.r+12),t,d*.9,'triangle',.04);
+ tamb(t,[.05,.015,.03,.045,.015,.03][b])}
+function musPick(kind){MU.kind=kind;MU.step=0;MU.loops=0;MU.next=AC.currentTime+.08;
+ if(kind==='battle'){MU.cur=BTRACK;return}
+ let i;do{i=Math.floor(Math.random()*TRACKS.length)}while(TRACKS.length>1&&i===MU.last);MU.last=i;MU.cur=TRACKS[i]}
+function musTick(){if(!AC||!musOn||!MU.cur||AC.state!=='running')return;
+ if(MU.next<AC.currentTime-.2)MU.next=AC.currentTime+.05;
+ while(MU.next<AC.currentTime+.15){playStep(MU.cur,MU.step,MU.next);MU.next+=MU.cur.dur;MU.step++;
+  if(MU.step>=MU.cur.len){MU.step=0;MU.loops++;if(MU.kind==='world'&&MU.loops>=2+Math.floor(Math.random()*2)){musPick('world');MU.next+=MU.cur.dur*3}}}}
+function musUpdate(){if(!AC)return;musInit();const want=mode==='battle'?'battle':(mode==='title'||mode==='name')?'':'world';
+ if(want&&want!==MU.kind)musPick(want)}
+const musLbl=document.getElementById('musLbl');
+function musToggle(){musOn=!musOn;try{localStorage.setItem('pp-musica',musOn?'on':'off')}catch(e){}if(musLbl)musLbl.textContent=musOn?'MUSICA':'MUSICA OFF';
+ if(MU.gain&&AC)MU.gain.gain.setTargetAtTime(musOn?1:0,AC.currentTime,.05);if(musOn&&AC)MU.next=AC.currentTime+.05}
+if(musLbl)musLbl.textContent=musOn?'MUSICA':'MUSICA OFF';
+document.addEventListener('visibilitychange',()=>{if(!AC)return;try{document.hidden?AC.suspend():AC.resume()}catch(e){}});
 
 /* ---------- dialoghi ---------- */
 let dlg=null;
@@ -545,7 +590,7 @@ function drawTitle(){const gr=g.createLinearGradient(0,0,0,100);gr.addColorStop(
  if(frame%60<40){box(36,116,88,20);txt('PREMI A',52,130)}}
 
 /* ---------- loop ---------- */
-function loop(){frame++;const k=press.shift();
+function loop(){frame++;let k=press.shift();if(k==='music'){musToggle();k=undefined}musUpdate();
  if(dlg)dlgUpdate(k);
  else if(mode==='title'){if(k==='a'||k==='start'){beep(660);if(!S.name)askName();else{mode='world';afterTitle(false)}}}
  else if(mode==='name'){}
