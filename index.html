@@ -297,6 +297,12 @@ document.getElementById('gb').addEventListener('contextmenu',e=>e.preventDefault
 let AC=null;
 function audio(){if(AC){try{if(AC.state==='suspended')AC.resume()}catch(e){}return}try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
 function beep(f,d=.06,t='square',v=.05){if(!AC)return;try{const o=AC.createOscillator(),gn=AC.createGain();o.type=t;o.frequency.value=f;gn.gain.value=v;o.connect(gn);gn.connect(AC.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const SILENT='data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';let unlocked=false;
+function unlockAudio(){audio();if(!AC)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!unlocked){unlocked=true;try{const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}catch(e){}
+  try{const el=new Audio(SILENT);el.loop=true;el.setAttribute('playsinline','');el.play().catch(()=>{unlocked=false})}catch(e){}}
+ try{if(AC.state!=='running')AC.resume()}catch(e){}}
+['touchend','click','keydown','pointerup'].forEach(t=>document.addEventListener(t,unlockAudio,{passive:true,capture:true}));
 const jingle=ns=>ns.forEach((f,i)=>setTimeout(()=>beep(f,.12),i*110));
 
 /* ---------- musica: tarantelle in stile suoneria polifonica ---------- */
@@ -316,7 +322,7 @@ function parseSong(sg){const t=sg.m.trim().split(/\s+/),ev=[];t.forEach((x,i)=>{
 const TRACKS=SONGS.map(parseSong),BTRACK=parseSong(BATTLE);
 let musOn=true;try{musOn=localStorage.getItem('pp-musica')!=='off'}catch(e){}
 const MU={cur:null,kind:'',step:0,next:0,loops:0,last:-1,gain:null,noise:null,timer:0};
-function musInit(){if(!AC||MU.gain)return;MU.gain=AC.createGain();MU.gain.gain.value=musOn?1:0;MU.gain.connect(AC.destination);
+function musInit(){if(!AC||MU.gain)return;MU.gain=AC.createGain();MU.gain.gain.value=musOn?1.6:0;MU.gain.connect(AC.destination);
  const b=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;MU.noise=b;
  MU.timer=setInterval(musTick,25)}
 function voice(f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setValueAtTime(v,t+Math.max(.01,d*.6));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(MU.gain);o.start(t);o.stop(t+d+.03)}
@@ -338,7 +344,7 @@ function musUpdate(){if(!AC)return;musInit();const want=mode==='battle'?'battle'
  if(want&&want!==MU.kind)musPick(want)}
 const musLbl=document.getElementById('musLbl');
 function musToggle(){musOn=!musOn;try{localStorage.setItem('pp-musica',musOn?'on':'off')}catch(e){}if(musLbl)musLbl.textContent=musOn?'MUSICA':'MUSICA OFF';
- if(MU.gain&&AC)MU.gain.gain.setTargetAtTime(musOn?1:0,AC.currentTime,.05);if(musOn&&AC)MU.next=AC.currentTime+.05}
+ if(MU.gain&&AC)MU.gain.gain.setTargetAtTime(musOn?1.6:0,AC.currentTime,.05);if(musOn&&AC)MU.next=AC.currentTime+.05}
 if(musLbl)musLbl.textContent=musOn?'MUSICA':'MUSICA OFF';
 document.addEventListener('visibilitychange',()=>{if(!AC)return;try{document.hidden?AC.suspend():AC.resume()}catch(e){}});
 
