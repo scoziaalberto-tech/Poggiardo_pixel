@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poggiardo Pixel</title>
+<meta name="description" content="Il centro di Poggiardo in un gioco stile Game Boy: missioni, Gina la cagnolina e lo Scazzamurrieddhu da catturare. Si gioca dal telefono, gratis.">
+<meta name="theme-color" content="#cfcbc4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poggiardo">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Poggiardo Pixel – la festa in piazza">
+<meta property="og:description" content="Il centro di Poggiardo in un gioco stile Game Boy: missioni, Gina la cagnolina e lo Scazzamurrieddhu da catturare. Si gioca dal telefono, gratis.">
+<meta property="og:url" content="https://scoziaalberto-tech.github.io/Poggiardo_pixel/">
+<meta property="og:image" content="https://scoziaalberto-tech.github.io/Poggiardo_pixel/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: giocoso, nostalgico, da sala giochi di paese
+   IDEA: una console tascabile anni '90 con dentro Poggiardo
+   PICTURE: la console stessa, schermo verde a 4 toni, giocabile
+   COLOUR and TYPE: pietra leccese dorata + plastica grigia + verde GB; Press Start 2P + Rubik
+   LAYOUT: console a sinistra, istruzioni a destra; sotto i 600px tutto in colonna */
+:root{color-scheme:light dark;--bg:light-dark(#e2c98f,#18231c);--ink:light-dark(#2a2212,#eef0e2);--soft:light-dark(#6b5a35,#b9c2a8);--card:light-dark(#f1e3bf,#223028);--body:#cfcbc4;--bezel:#5d5f6b;--acc:#8a1f3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+h1{font:400 clamp(18px,2.6vw,26px)/1.3 "Press Start 2P",monospace;margin:0 0 14px;text-wrap:balance}
+h2{font:600 17px/1.3 Rubik,sans-serif;margin:22px 0 8px}
+p{margin:0 0 10px;max-width:60ch}
+.gb{background:var(--body);border-radius:14px 14px 56px 14px;padding:18px 18px 28px;box-shadow:inset -6px -8px 0 #b3aea6,inset 4px 4px 0 #e6e2db,0 18px 40px #0004;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.bez{background:var(--bezel);border-radius:10px 10px 34px 10px;padding:16px 22px 12px}
+.led{display:flex;align-items:center;gap:6px;color:#c9cbd4;font:7px "Press Start 2P",monospace;margin:-6px 0 8px}
+.led i{width:7px;height:7px;border-radius:50%;background:#e0313d;box-shadow:0 0 6px #ff3a48}
+canvas{display:block;width:100%;aspect-ratio:160/144;image-rendering:pixelated;background:#9bbc0f}
+.brand{font:italic 600 15px Rubik,sans-serif;color:#2b2f86;margin:10px 4px 18px;letter-spacing:.02em}
+.brand b{font:400 9px "Press Start 2P",monospace;color:var(--acc);font-style:normal;margin-left:4px}
+.ctl{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.pad{--p:44px;position:relative;width:calc(var(--p)*3);height:calc(var(--p)*3);touch-action:none}
+.pad span{position:absolute;width:var(--p);height:var(--p);background:#25262c;border-radius:5px;box-shadow:0 3px 0 #111;pointer-events:none}
+.pad .u{left:var(--p);top:0}.pad .d{left:var(--p);bottom:0}.pad .l{left:0;top:var(--p)}.pad .r{right:0;top:var(--p)}
+.pad::after{content:"";position:absolute;left:var(--p);top:var(--p);width:var(--p);height:var(--p);background:#25262c;pointer-events:none}
+.pad span.on{transform:translateY(2px);box-shadow:none;background:#3c3d46}
+.ab{display:flex;gap:14px;transform:rotate(-24deg);margin-top:-8px}
+.ab div{text-align:center;font:600 13px Rubik;color:#2b2f86}
+.ab button{width:58px;height:58px;touch-action:none;border-radius:50%;border:0;background:var(--acc);box-shadow:0 4px 0 #4f0f22;display:block;margin-bottom:4px}
+.ab div:first-child{margin-top:26px}
+.ss{display:flex;justify-content:center;gap:22px;margin-top:20px}
+.ss div{text-align:center;font:600 11px Rubik;color:#2b2f86;transform:rotate(-24deg)}
+.ss button{touch-action:none;width:48px;height:14px;border-radius:8px;border:0;background:#8a8c94;box-shadow:0 2px 0 #55575e;display:block;margin:0 auto 4px}
+.gb button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gb button:active,.gb button.on{transform:translateY(2px);box-shadow:none}
+.gb button:focus-visible{outline:3px solid #ffd23f}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;margin-top:18px}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+kbd{font:12px "Press Start 2P",monospace;background:var(--bg);padding:2px 6px;border-radius:4px}
+.btn{font:600 16px Rubik,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+.scrwrap{position:relative}
+.name{position:absolute;inset:0;background:rgba(251,248,239,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;font:11px/1.4 "Press Start 2P",monospace;color:#22303a;text-align:center}
+.name[hidden]{display:none}
+.name input{font:16px "Press Start 2P",monospace;width:92%;max-width:260px;text-align:center;padding:10px 6px;border:3px solid #22303a;border-radius:6px;text-transform:uppercase;background:#fff;color:#22303a}
+.name input:focus{outline:3px solid #f6d03b}
+.name .go{font:12px "Press Start 2P",monospace;min-height:44px;padding:10px 18px;background:#d83a3a;color:#fff;border:0;border-radius:6px;box-shadow:0 3px 0 #7a1a1a;cursor:pointer}
+.obj{margin:12px 0 6px;background:#22303a;color:#fbf8ef;border-radius:8px;padding:8px 12px;font:600 14px/1.35 Rubik,sans-serif;min-height:40px}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:0 0 28px;gap:18px}.wrap>div:last-child{padding:0 16px}
+ .gb{max-width:520px;width:100%;margin:0 auto;border-radius:0 0 30px 30px;padding:10px 12px 20px;min-height:100svh;display:flex;flex-direction:column}
+ .bez{padding:8px 10px 10px;border-radius:10px 10px 26px 10px}.led{margin:0 0 6px}.brand{display:none}
+ .scrwrap{width:100%;max-width:calc((100svh - 330px)*160/144);margin:0 auto}
+ .ctl{margin-top:auto;padding:6px 2px}.pad{--p:52px}.ab{gap:16px}.ab button{width:70px;height:70px}.ab div:first-child{margin-top:30px}
+ .ss{margin-top:14px}.ss button{width:60px;height:18px}.obj{font-size:15px}}
+@media(display-mode:standalone){.wrap{padding:0;display:block}.wrap>div:last-child{display:none}.gb{max-width:520px;margin:0 auto;min-height:100svh;border-radius:0 0 30px 30px}body{overscroll-behavior:none}}
+@media(prefers-reduced-motion:reduce){.gb button:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="gb" id="gb">
+      <div class="bez">
+        <div class="led"><i></i>BATTERIA</div>
+        <div class="scrwrap">
+          <canvas id="scr" width="160" height="144" aria-label="Schermo del gioco"></canvas>
+          <form id="nameBox" class="name" hidden>
+            <label for="nm">Come ti chiami?</label>
+            <input id="nm" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+            <button class="go" type="submit">Inizia</button>
+          </form>
+        </div>
+      </div>
+      <div class="obj" id="obj" aria-live="polite">Premi A per iniziare.</div>
+      <div class="ctl">
+        <div class="pad" id="pad" aria-label="Croce direzionale"><span class="u"></span><span class="l"></span><span class="r"></span><span class="d"></span></div>
+        <div class="ab">
+          <div><button data-k="b" aria-label="B"></button>B</div>
+          <div><button data-k="a" aria-label="A"></button>A</div>
+        </div>
+      </div>
+      <div class="ss">
+        <div><button data-k="select" aria-label="Missioni"></button>MISSIONI</div>
+        <div><button data-k="start" aria-label="Raccolta"></button>RACCOLTA</div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <h1>Poggiardo, edizione tascabile</h1>
+    <p>È sabato e stasera c'è la festa in Piazza Umberto I, ma stanotte lo Scazzamurrieddhu ha combinato dispetti in tutto il paese. Il nonno ti chiede di dare una mano: fai la spesa per il Borghese, porta il caffè a Lisa al campo, le caramelle all'Inter club, il giornale al Comune, la pizza al museo e la colazione a Gina. Alla fine, cattura il folletto e portalo al nonno.</p>
+    <p>Chi ha bisogno di te ha un <b>!</b> giallo sopra la testa. La strada per Vaste, a est, si apre solo quando ci vai davvero e inquadri il QR.</p>
+    <div class="card">
+      <h2 style="margin-top:0">Comandi</h2>
+      <ul>
+        <li>Muoviti con le <kbd>frecce</kbd> o <kbd>WASD</kbd>, oppure con la croce.</li>
+        <li><b>A</b> (<kbd>Z</kbd> o <kbd>Spazio</kbd>): parla, leggi, conferma.</li>
+        <li><b>B</b> (<kbd>X</kbd>): indietro.</li>
+        <li><b>MISSIONI</b> (<kbd>M</kbd>): cosa c'è da fare. <b>RACCOLTA</b> (<kbd>Invio</kbd>): le tue creature. Con ◄ ► passi da una all'altra.</li>
+        <li>Dal telefono: tieni il dito sulla croce e fallo scivolare per cambiare direzione.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Gioca e condividi</h2>
+      <p>Dal telefono puoi installarlo come un'app: menu del browser, poi <b>Aggiungi a schermata Home</b>. Funziona anche senza internet.</p>
+      <p>A Vaste, al Parco dei Guerrieri, cerca il QR code: sblocca una zona nuova della mappa.</p>
+      <button class="btn" id="share">Condividi il gioco</button>
+      <button class="btn ghost" id="rst">Ricomincia da capo</button>
+      <p class="note" id="shareMsg" aria-live="polite"></p>
+    </div>
+    <p class="note">Luoghi reali, personaggi e dialoghi di fantasia. Il gioco non raccoglie dati: i progressi restano solo sul tuo dispositivo.</p>
+  </div>
+</div>
+<script>
+{
+const cv=document.getElementById('scr'),g=cv.getContext('2d');
+const FONT='"Press Start 2P",monospace';
+const C={ink:'#22303a',white:'#fbf8ef',grass:'#78c850',grassD:'#5fae3f',tall:'#4f9e3a',blade:'#2f6f2a',path:'#dcc894',pathD:'#bba872',plaza:'#ece0bc',plazaL:'#cdb98a',stone:'#e4d6ae',stoneD:'#9c8a62',olive:'#9bb070',oliveD:'#6e8550',trunk:'#6b4a2b',pine:'#3f8f3a',pineD:'#2a6a2a',water:'#5ab4e8',red:'#e8483a',yel:'#f6d03b',field:'#5cb85c',fieldD:'#4fa84f',skin:'#f1c19a',pants:'#3a4a7a',fog:'#22303a',fogD:'#33465a'};
+
+/* ---------- mappa: disposizione reale, semplificata ---------- */
+const MW=57,MH=35,VX=42;
+const M=[...Array(MH)].map(()=>Array(MW).fill('.'));
+const fill=(x,y,w,h,t)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(j>=0&&j<MH&&i>=0&&i<MW)M[j][i]=t};
+const put=(l,t)=>l.forEach(([x,y])=>{M[y][x]=t});
+// erba alta, ulivi, boschetto
+fill(1,1,9,6,',');fill(25,8,15,6,',');fill(1,26,8,8,',');fill(17,29,12,5,',');
+put([[10,1],[10,2],[30,1],[31,3],[36,2],[38,4],[1,7],[1,14],[7,15],[1,18],[39,10],[24,10],[6,24],[9,26]],'O');
+put([[17,29],[20,31],[23,29],[26,32],[18,33],[28,30],[22,33]],'Y');
+// strade
+fill(22,1,2,18,'_');                           // strada a est
+fill(24,5,13,2,'_');                           // via del Municipio
+fill(6,11,5,2,'_');fill(1,12,6,2,'_');         // Corso Matteotti
+fill(15,11,2,8,'_');                           // dalla piazza all'incrocio
+fill(9,19,4,2,'_');fill(5,21,5,2,'_');fill(1,23,5,2,'_'); // verso ovest: Juve e Inter club
+fill(15,21,2,13,'_');                          // lungo Lecce club e Borghese
+fill(17,27,10,2,'_');                          // sotto la Villa Episcopo
+fill(24,19,4,2,'_');fill(26,21,2,4,'_');fill(26,25,5,2,'_');fill(29,27,12,2,'_'); // verso Conad e campo
+fill(24,15,17,2,'_');                          // verso il Parco dei Guerrieri
+// piazze
+fill(10,7,9,4,'P');fill(10,15,5,1,'P');fill(13,16,2,3,'P');fill(13,19,11,2,'P');put([[10,7],[18,10]],'T');
+// Villa Episcopo
+fill(17,21,5,4,'.');put([[17,21],[21,21],[17,24],[21,24]],'*');put([[19,22]],'~');
+// campo sportivo
+fill(31,29,10,5,'F');put([[31,31],[40,31]],'Q');
+// bordi e confine con Vaste
+fill(0,0,MW,1,'#');fill(0,MH-1,MW,1,'#');fill(0,0,1,MH,'#');fill(MW-1,0,1,MH,'#');fill(41,0,1,MH,'#');M[15][41]='G';M[16][41]='G';
+// Vaste
+fill(42,1,14,8,'O');fill(42,15,14,2,'_');fill(43,17,12,4,'P');put([[48,18]],'~');
+fill(43,22,12,11,',');put([[45,24],[48,27],[52,23],[51,30],[44,31]],'M');put([[47,24],[50,28],[46,29]],'#');
+// cartelli
+const SIGNS={'9,6':['PIAZZA UMBERTO I'],'21,23':['VILLA EPISCOPO'],'38,14':['PARCO DEI GUERRIERI →','La strada per Vaste.'],'30,30':['CAMPO SPORTIVO'],'43,21':['PARCO DEI GUERRIERI','Vaste: antiche tracce messapiche.']};
+for(const k in SIGNS){const[x,y]=k.split(',').map(Number);M[y][x]='S'}
+
+/* ---------- edifici ---------- */
+const B=[
+{id:'mun',x:24,y:1,w:6,h:4,l:'MUNICIPIO',roof:'#c9a36a',wall:'#f2ead4',t:['MUNICIPIO DI POGGIARDO.','Nel gioco vero qui il Comune pubblica eventi e notizie del paese.']},
+{id:'piaz',x:11,y:4,w:5,h:3,l:'LA PIAZZA',roof:'#b8553f',awn:'#2f7a4a',t:['LA PIAZZA, in Piazza Umberto I.','Profumo di cucina salentina.']},
+{id:'tab',x:16,y:4,w:5,h:3,l:'TABACCHI',roof:'#4a5a6a',sb:'#1f3a8a',sf:'#fff',t:['TABACCHI, in Piazza Umberto I.','Giornali, francobolli e ricariche.']},
+{id:'far',x:5,y:8,w:5,h:3,l:'FARMACIA',roof:'#3a8a5a',sb:'#2a9a4a',sf:'#fff',t:['FARMACIA PALMA, in Piazza Umberto I.','La croce verde è sempre accesa.']},
+{id:'bov',x:1,y:9,w:4,h:3,l:'BOVARY',roof:'#7a4a8a',awn:'#c8a040',t:['CAFFÈ BOVARY, su Corso Matteotti.','Colazione, aperitivo e due chiacchiere.']},
+{id:'casa',x:2,y:15,w:4,h:3,l:'CASA',roof:'#c8553d',t:['CASA TUA.','Ulivello si riposa: energia al massimo!'],heal:1},
+{id:'chi',x:11,y:11,w:4,h:4,l:'CHIESA',roof:'#e3d1a4',wall:'#e3d1a4',church:1,t:['CHIESA MATRICE DI SAN SALVATORE.','Le campane suonano mezzogiorno.']},
+{id:'juv',x:9,y:16,w:4,h:3,l:'JUVE',roof:'#8a8a8a',sb:'#111',sf:'#fff',stripe:['#111','#f4f4f4'],t:['JUVENTUS CLUB.','Domenica qui si guarda la partita!']},
+{id:'tak',x:18,y:15,w:4,h:4,l:'TAKOS',roof:'#2e2e2e',awn:'#d8a030',t:['TAKOS, ristorante e pizzeria.','Stasera pizza?']},
+{id:'int',x:1,y:20,w:4,h:3,l:'INTER',roof:'#1c2f6e',sb:'#0b1a4a',sf:'#fff',stripe:['#111','#2a5ad8'],t:['INTER CLUB POGGIARDO.','Bandiere nerazzurre alle finestre.']},
+{id:'lec',x:11,y:21,w:4,h:3,l:'LECCE',roof:'#a8302a',sb:'#d8202a',sf:'#f6d03b',stripe:['#d8202a','#f6d03b'],t:['LECCE CLUB.','Bandiere giallorosse alle finestre.']},
+{id:'bor',x:10,y:26,w:5,h:3,l:'BORGHESE',roof:'#a84a3a',awn:'#1f5a7a',t:['CAFFÈ BORGHESE.','Dietro c\'è un bel giardino.']},
+{id:'por',x:22,y:21,w:4,h:3,l:'PORTICI',roof:'#d9b77a',portici:1,awn:'#c83a4a',t:['PORTICI DOC, bar e pasticceria.','Cornetti appena sfornati e gelato.']},
+{id:'mus',x:18,y:25,w:3,h:2,l:'MUSEO',roof:'#d9c7a0',wall:'#d9c7a0',t:['MUSEO DEGLI AFFRESCHI della cripta di Santa Maria degli Angeli.','Nel gioco vero qui dentro si sblocca una creatura rara.']},
+{id:'con',x:30,y:24,w:4,h:3,l:'CONAD',roof:'#e6e6e6',sb:'#d62828',sf:'#fff',awn:'#d62828',t:['CONAD.','Nel gioco vero: inquadri il QR alla cassa e ricevi un oggetto.']},
+{id:'vch',x:44,y:11,w:5,h:4,l:'CHIESA',roof:'#e3d1a4',wall:'#e3d1a4',church:1,t:['CHIESA DI VASTE, in Piazza Dante.']},
+{id:'tor',x:50,y:11,w:2,h:4,l:'',roof:'#d9c7a0',wall:'#d9c7a0',tower:1,t:['TORRE DELL\'OROLOGIO di Vaste.','Tic tac... è sempre l\'ora giusta per esplorare.']}];
+const DOORS={};
+B.forEach(b=>{fill(b.x,b.y,b.w,b.h,'B');b.dx=b.x+Math.floor((b.w-1)/2);M[b.y+b.h-1][b.dx]='D';DOORS[b.dx+','+(b.y+b.h-1)]=b});
+const SOLID=new Set('#OTYB D S~MQH'.replace(/ /g,'').split(''));
+
+/* ---------- creature (palette proprie, stile Game Boy Color) ---------- */
+const MON={
+uli:{n:'ULIVELLO',t:'ULIVO',d:'Germoglio di ulivo secolare. Testardo come il nonno.',p:['#a47cc4','#a8d860','#4e8a2e','#2a2238'],s:[
+"......2222......","....22122122....","...2211221122...","..221122221122..","...2222332222...","......3333......",".....333333.....","....33000033....","...3300000003...","...3030003003...","...3000000003...","...3000330003...","....30000003....",".....333333.....","....33....33....","...333....333..."]},
+sca:{n:'SCAZZAMURRIEDDHU',t:'SPIRITO',d:'Folletto dispettoso. Chi gli prende il cappello trova un tesoro.',p:['#f4cfa8','#f4f4ec','#3d8a3a','#2a2020','#d8322a'],s:[
+".......4........","......444.......",".....44444......","....4444444.....","...444444444....","..44444444444...",".4444444444444..","..300000000003..","..303300003303..","..300000000003..","...3111111113...","....31111113....","...3322222233...","..32.222222.23..","....33....33....","...333....333..."]},
+tar:{n:'TARANTELLA',t:'RITMO',d:'Ragnetto che non smette mai di ballare la pizzica.',p:['#f6d03b','#e8483a','#e8483a','#3a2418'],s:[
+"................","..3..........3..","...3...33...3...","....3.3113.3....","3...33333333...3",".3.3330330333.3.","..333300003333..","...3331001333...","..333333333333..",".3.3311111133.3.","3...33333333...3","....3.3333.3....","...3...33...3...","..3..........3..","................","................"]},
+pie:{n:'PIETROLINO',t:'PIETRA',d:'Blocchetto di pietra leccese. Si scalda al sole del pomeriggio.',p:['#fff3cf','#e6c27a','#b8954e','#5a4426'],s:[
+"................","................","...3333333333...","..311111111113..","..310111111013..","..311111111113..","..311331133113..","..311331133113..","..311111111113..","..311113311113..","..311111111113..","..312112112113..","..311111111113..","...3333333333...","....22....22....","................"]},
+mes:{n:'MESSAPIO',t:'GUERRIERO',d:'Spirito di un antico guerriero messapico di Vaste.',p:['#f1c19a','#e8483a','#d0943e','#3a2a1a'],s:[
+"......1111......","....33222233....","...3222222223...","..322222222223..","..322222222223..","..333333333333..","..330033330033..","..330003300033..","...3300000033...","...3300330033...","....30000003....",".....322223.....","...3332222333...","..32233333322...","..3.3......3.3..","....33....33...."]}};
+const POOL={vaste:[['mes',4],['pie',3],['tar',3]],pog:[['tar',4],['pie',4],['sca',3]]};
+const SPR={};
+for(const k in MON){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');MON[k].s.forEach((row,y)=>[...row.padEnd(16,'.')].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=MON[k].p[+ch];x.fillRect(i,y,1,1)}}));SPR[k]=c}
+
+/* ---------- tile a colori ---------- */
+function mk(f){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');f((a,b,w,h,p)=>{x.fillStyle=p;x.fillRect(a,b,w,h)});return c}
+const grass=r=>{r(0,0,16,16,C.grass);r(3,4,1,2,C.grassD);r(11,9,1,2,C.grassD);r(6,13,1,1,C.grassD);r(13,2,1,1,C.grassD)};
+const path=r=>{r(0,0,16,16,C.path);r(2,3,2,1,C.pathD);r(9,6,1,1,C.pathD);r(13,12,2,1,C.pathD);r(5,11,1,1,C.white)};
+const piaz=r=>{r(0,0,16,16,C.plaza);r(0,0,16,1,C.plazaL);r(0,8,16,1,C.plazaL);r(0,0,1,8,C.plazaL);r(8,8,1,8,C.plazaL)};
+const T={
+'.':mk(grass),
+',':mk(r=>{r(0,0,16,16,C.tall);[[1,2],[7,1],[12,4],[4,8],[10,9],[1,13],[7,13],[13,12]].forEach(([a,b])=>{r(a,b+1,1,2,C.blade);r(a+1,b,1,3,C.grassD);r(a+2,b+1,1,2,C.blade)})}),
+'_':mk(path),'P':mk(piaz),
+'#':mk(r=>{r(0,0,16,16,C.stoneD);[[1,1,6,3],[8,1,7,3],[0,5,3,3],[4,5,7,3],[12,5,4,3],[1,9,6,3],[8,9,7,3],[0,13,4,3],[5,13,8,3]].forEach(([a,b,w,h])=>{r(a,b,w,h,C.stone);r(a,b,w,1,C.white)})}),
+'O':mk(r=>{grass(r);r(2,15,12,1,C.grassD);r(6,9,2,6,C.trunk);r(8,10,2,5,C.trunk);r(5,14,7,2,C.trunk);r(1,1,14,8,C.olive);r(3,0,10,1,C.olive);r(0,3,16,4,C.olive);[[3,2],[8,3],[12,5],[5,6],[10,1]].forEach(([a,b])=>r(a,b,2,1,'#c6d49a'));r(1,8,14,1,C.oliveD)}),
+'T':mk(r=>{piaz(r);r(3,14,10,2,C.plazaL);r(7,9,2,6,C.trunk);r(2,1,12,9,C.pine);r(4,0,8,1,C.pine);r(3,2,4,2,'#5ab04e');r(2,9,12,1,C.pineD)}),
+'Y':mk(r=>{grass(r);r(3,14,10,2,C.grassD);r(7,9,2,6,C.trunk);r(2,1,12,9,C.pine);r(4,0,8,1,C.pine);r(3,2,4,2,'#5ab04e');r(2,9,12,1,C.pineD)}),
+'H':mk(r=>{grass(r);r(0,2,16,13,C.pineD);r(1,1,14,12,C.pine);[[2,3],[7,5],[11,3],[4,8],[10,9]].forEach(([a,b])=>r(a,b,2,2,'#5ab04e'))}),
+'S':mk(r=>{grass(r);r(7,9,2,7,C.trunk);r(2,2,12,8,C.ink);r(3,3,10,6,'#f4e6b8');r(4,5,8,1,C.trunk);r(4,7,5,1,C.trunk)}),
+'G':mk(r=>{path(r);r(0,2,16,2,C.ink);r(0,11,16,2,C.ink);[1,7,13].forEach(a=>r(a,0,2,16,C.ink));r(6,5,4,4,C.yel);r(7,6,2,2,C.ink)}),
+'M':mk(r=>{grass(r);r(3,14,11,2,C.grassD);r(5,2,6,13,C.stoneD);r(6,1,4,1,C.stoneD);r(6,2,4,12,C.stone);r(6,3,1,10,C.white)}),
+'*':mk(r=>{grass(r);[[2,2,C.red],[9,4,C.yel],[4,9,C.yel],[11,11,C.red]].forEach(([a,b,c])=>{r(a+1,b,1,3,c);r(a,b+1,3,1,c);r(a+1,b+1,1,1,C.white)})}),
+'~':mk(r=>{piaz(r);r(1,3,14,12,C.stoneD);r(2,4,12,10,C.stone);r(3,5,10,8,C.water);r(5,7,3,1,C.white);r(7,1,2,7,'#9fd8f6');r(6,1,4,1,C.white)}),
+'F':mk(r=>{r(0,0,16,16,C.field);r(0,0,8,16,C.fieldD)}),
+'Q':mk(r=>{r(0,0,16,16,C.field);r(2,0,12,16,C.white);r(4,2,8,12,'#cfe8cf');r(4,2,8,1,C.ink)}),
+fog:mk(r=>{r(0,0,16,16,C.fog);r(4,4,1,1,C.fogD);r(12,11,1,1,C.fogD)})};
+T.D=T.B=T['.'];
+
+/* ---------- stato ---------- */
+const KEY='poggiardo-pixel-v5';
+const NEW=()=>({vaste:false,seen:['uli'],caught:['uli'],pit:0,hp:30,name:'',q:{},fisch:0,done:0});
+let S=NEW();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const MAXHP=30,HOME={x:3,y:18};
+const P={x:HOME.x,y:HOME.y,px:HOME.x*16,py:HOME.y*16,dir:'down',mv:0};
+let mtab=0,fastUntil=0,mode='title',frame=0,reveal=-1,flash=0,battle=null,menuIx=0,pendingUnlock=location.hash==='#vaste';
+
+const ST=(hair,shirt,o={})=>Object.assign({hair,shirt},o);
+const NPC=[
+{x:12,y:9,dir:'right',st:ST('#d8d8d8','#7a6a50'),name:'NONNO',lines:['Ai miei tempi lo Scazzamurrieddhu ci nascondeva le scarpe!','Dicono che se gli prendi il cappello rosso ti porta fortuna.','Cercalo nell\'erba alta: a nord, nel boschetto o vicino all\'Inter club.']},
+{x:11,y:7,dir:'down',st:ST('#2a2a2a','#fbf8ef',{apron:'#2f7a4a'}),name:'CAMERIERE',lines:['Benvenuto in Piazza Umberto I!','Nel gioco vero ogni locale può avere la sua missione speciale.']},
+{x:20,y:8,dir:'left',st:ST('#4a4a4a','#1f3a8a'),name:'TABACCAIO',lines:['Buongiorno! Giornali, francobolli e ricariche.','Nel gioco vero qui si comprano i biglietti per gli eventi del paese.']},
+{x:9,y:12,dir:'left',st:ST('#5a3a22','#fbf8ef',{apron:'#2a9a4a'}),name:'FARMACISTA',lines:[],fn:farmacista},
+{x:5,y:13,dir:'up',st:ST('#5a3a22','#e8a040'),name:'CLIENTE',lines:['Al Bovary il caffè è sempre quello giusto.','Hai visto Gina? Gira per tutti i bar in cerca di briciole.']},
+{x:28,y:7,dir:'down',st:ST('#4a4a4a','#3a5a8a'),name:'IMPIEGATO',lines:['Ufficio informazioni del Comune.','La strada per Vaste? Dall\'incrocio vai sempre a est.']},
+{x:21,y:20,dir:'left',st:ST('#2a2a2a','#fbf8ef',{cap:'#fbf8ef'}),name:'A.',lines:[],fn:adrian},
+{x:24,y:24,dir:'left',st:ST('#3a2a1a','#111',{stripe:['#111','#2a5ad8']}),name:'A.',lines:[],fn:pasticcere},
+{x:11,y:20,dir:'down',st:ST('#3a2a1a','#111',{stripe:['#111','#f4f4f4']}),name:'TIFOSO',lines:['Forza Juve!','Quelli del Lecce club? Sono qui sotto, vicino al Borghese.']},
+{x:10,y:24,dir:'down',st:ST('#2a2a2a','#d8202a',{stripe:['#d8202a','#f6d03b']}),name:'TIFOSO',lines:['Forza Lecce! Giallorossi per sempre!','Gli juventini? Sono subito sopra, all\'incrocio.']},
+{x:4,y:25,dir:'up',st:ST('#2a2a2a','#111',{stripe:['#111','#2a5ad8']}),name:'TIFOSA',lines:['Forza Inter!','Qui all\'Inter club siamo pochi ma rumorosi!']},
+{x:13,y:29,dir:'down',st:ST('#2a2a2a','#1f5a7a',{apron:'#fbf8ef'}),name:'S.',lines:[],fn:salvatore},
+{x:14,y:30,dir:'up',st:ST('#c87a3a','#1f5a7a'),name:'R.',lines:[],fn:roberta},
+{x:21,y:28,dir:'up',st:ST('#6a3a2a','#8a5ab0'),name:'GUIDA',lines:['Sono la guida del museo degli affreschi.','Premi START per vedere la tua Raccolta di creature.']},
+{x:34,y:28,dir:'up',st:ST('#8a4a2a','#d62828'),name:'CASSIERA',lines:['Buongiorno! Serve qualcosa?','Nel gioco vero qui si sblocca un premio con il QR alla cassa.']},
+{x:29,y:30,dir:'right',st:ST('#5a3a22','#e8a040'),name:'UN TIZIO',lines:['èèèèè vagnone, vidi se essi dallu campo!']},
+{x:36,y:31,dir:'down',st:ST('#c8862a','#2a6ad8',{stripe:['#2a6ad8','#fbf8ef']}),name:'LISA',lines:['Sono Lisa, alleno la squadra del paese!','Qui al campo si suda, altro che erba alta!','Però è vero: le creature si nascondono nel boschetto qui accanto.']},
+{x:39,y:14,dir:'down',st:ST('#3a2a1a','#4a6a3a',{cap:'#3a5a2a'}),name:'GUARDIANO',lines:[],fn:guardiano},
+{x:48,y:24,dir:'down',st:ST('#c89a5a','#c8a060',{cap:'#e8d090'}),name:'ARCHEOLOGA',lines:['Benvenuto al Parco dei Guerrieri di Vaste!','Qui c\'era un grande centro messapico. Messapio si nasconde nell\'erba alta.']},
+{x:45,y:18,dir:'down',st:ST('#d8d8d8','#2a2a2a'),name:'SACRESTANO',lines:['Questa è Piazza Dante, il cuore di Vaste.','Hai visto la torre dell\'orologio?']}];
+
+/* ---------- input ---------- */
+const DV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const held=new Set(),press=[];
+const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right',z:'a',Z:'a',m:'select',M:'select',' ':'a',x:'b',X:'b',Backspace:'b',Escape:'b',Enter:'start'};
+addEventListener('keydown',e=>{const k=KM[e.key];if(!k||e.target.tagName==='INPUT'||(e.target.closest&&e.target.closest('.btn')))return;e.preventDefault();audio();if(!e.repeat)press.push(k);if(DV[k])held.add(k)});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)held.delete(k)});
+document.querySelectorAll('.gb button').forEach(b=>{const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();audio();buzz();b.classList.add('on');press.push(k);if(DV[k])held.add(k)});
+ const up=()=>{b.classList.remove('on');held.delete(k)};
+ b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
+const pad=document.getElementById('pad'),PC={up:'u',down:'d',left:'l',right:'r'};let padDir=null;
+function buzz(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+function padAt(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.1)return null;return Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up')}
+function setPad(d){if(d===padDir)return;if(padDir){held.delete(padDir);pad.querySelector('.'+PC[padDir]).classList.remove('on')}padDir=d;if(d){held.add(d);press.push(d);pad.querySelector('.'+PC[d]).classList.add('on');buzz()}}
+pad.addEventListener('pointerdown',e=>{e.preventDefault();audio();try{pad.setPointerCapture(e.pointerId)}catch(_){}setPad(padAt(e))});
+pad.addEventListener('pointermove',e=>{if(padDir!==null||e.pressure>0)setPad(padAt(e))});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>pad.addEventListener(t,()=>setPad(null)));
+document.getElementById('gb').addEventListener('contextmenu',e=>e.preventDefault());
+let AC=null;
+function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function beep(f,d=.06,t='square',v=.05){if(!AC)return;try{const o=AC.createOscillator(),gn=AC.createGain();o.type=t;o.frequency.value=f;gn.gain.value=v;o.connect(gn);gn.connect(AC.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const jingle=ns=>ns.forEach((f,i)=>setTimeout(()=>beep(f,.12),i*110));
+
+/* ---------- dialoghi ---------- */
+let dlg=null;
+function wrap(t){const out=[];let line='';for(const w of t.split(' ')){const c=line?line+' '+w:w;if(c.length>18&&line){out.push(line);line=w}else line=c}if(line)out.push(line);return out}
+function say(pages,cb,choice){const P2=[];pages.forEach(p=>{const L=wrap(p);for(let i=0;i<L.length;i+=3)P2.push(L.slice(i,i+3))});dlg={pages:P2,i:0,ch:0,cb,choice,sel:0}}
+function dlgUpdate(k){const pg=dlg.pages[dlg.i],tot=pg.join('').length;
+ if(dlg.ch<tot){dlg.ch+=2;if(k==='a')dlg.ch=tot;return}
+ const last=dlg.i===dlg.pages.length-1;
+ if(last&&dlg.choice){const n=opts().length;if(k==='up')dlg.sel=(dlg.sel+n-1)%n;if(k==='down')dlg.sel=(dlg.sel+1)%n;if(k==='a'||k==='b'){const s=k==='b'?n-1:dlg.sel,cb=dlg.cb;dlg=null;beep(660);cb&&cb(s)}return}
+ if(k==='a'){beep(880,.03);if(last){const cb=dlg.cb;dlg=null;cb&&cb()}else{dlg.i++;dlg.ch=0}}}
+function txt(s,x,y,c=C.ink){g.fillStyle=c;g.fillText(s,x,y)}
+function box(x,y,w,h,bg=C.white){g.fillStyle=C.ink;g.fillRect(x,y,w,h);g.fillStyle=bg;g.fillRect(x+2,y+2,w-4,h-4);g.fillStyle='#4a90c8';g.fillRect(x+3,y+3,w-6,1);g.fillRect(x+3,y+h-4,w-6,1)}
+const opts=()=>dlg.choice===true?['SÌ','NO']:dlg.choice;
+function drawDlg(){box(0,100,160,44);let n=dlg.ch;dlg.pages[dlg.i].forEach((l,i)=>{const s=l.slice(0,Math.max(0,n));n-=l.length;txt(s,7,114+i*12)});
+ const pg=dlg.pages[dlg.i];if(dlg.ch>=pg.join('').length){if(dlg.choice&&dlg.i===dlg.pages.length-1){const o=opts(),w=Math.max(...o.map(t=>t.length))*8+24,h=o.length*14+8,bx=160-w,by=100-h;box(bx,by,w,h);o.forEach((t,i)=>txt(t,bx+16,by+16+i*14));txt('>',bx+6,by+16+dlg.sel*14,C.red)}else if(frame%40<24){g.fillStyle=C.red;g.fillRect(146,133,7,2);g.fillRect(147,135,5,2);g.fillRect(148,137,3,1)}}}
+
+/* ---------- mondo ---------- */
+const tile=(x,y)=>(x<0||y<0||x>=MW||y>=MH)?'#':M[y][x];
+const hidden=x=>x>=VX&&(!S.vaste||(reveal>=0&&x*16>=reveal));
+const npcAt=(x,y)=>(GINA.x===x&&GINA.y===y)?GINA:NPC.find(n=>n.x===x&&n.y===y&&!hidden(n.x));
+function solid(x,y){const t=tile(x,y);if(t==='G')return !S.vaste;const nn=npcAt(x,y);if(nn&&nn!==GINA)return true;if(hidden(x))return true;return SOLID.has(t)}
+function person(px,py,dir,step,st){
+ const r=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(px+a,py+b,w,h)};
+ r(3,14,10,2,'rgba(0,0,0,.18)');
+ r(5,12,2,step?4:4,C.pants);r(9,step?11:12,2,4,C.pants);r(5,15,2,1,C.ink);r(9,step?14:15,2,1,C.ink);
+ r(3,7,10,6,C.ink);r(4,8,8,4,st.shirt);
+ if(st.stripe){r(5,8,1,4,st.stripe[1]);r(7,8,1,4,st.stripe[1]);r(9,8,1,4,st.stripe[1]);r(11,8,1,1,st.stripe[1])}
+ if(st.apron)r(5,9,6,4,st.apron);
+ r(3,0,10,8,C.ink);r(4,1,8,6,C.skin);
+ if(dir==='up')r(4,1,8,6,st.hair);else{r(4,1,8,2,st.hair);
+  if(dir==='down'){r(6,4,1,2,C.ink);r(9,4,1,2,C.ink);r(7,6,2,1,'#e89a80')}else if(dir==='left'){r(5,4,1,2,C.ink);r(4,3,1,3,st.hair);r(10,1,2,5,st.hair)}else{r(10,4,1,2,C.ink);r(11,3,1,3,st.hair);r(4,1,2,5,st.hair)}}
+ if(st.cap){r(3,0,10,2,st.cap);r(3,0,10,1,C.ink);if(dir==='down')r(4,2,8,1,st.cap);if(dir==='left')r(1,2,4,1,st.cap);if(dir==='right')r(11,2,4,1,st.cap)}}
+const PLAYER=ST('#3a2a1a','#d83a3a',{cap:'#2a6ad8'});
+function drawB(b,cx,cy){const x=b.x*16-cx,y=b.y*16-cy,w=b.w*16,rh=(b.h-1)*16,wy=y+rh;
+ if(x>160||y>144||x+w<0||y+b.h*16<0)return;
+ const r=(a,c,d,e,f)=>{g.fillStyle=f;g.fillRect(a,c,d,e)};
+ r(x+2,y+b.h*16-2,w,4,'rgba(0,0,0,.18)');
+ if(b.church||b.tower){r(x,y,w,rh+16,C.ink);r(x+1,y+1,w-2,rh+14,b.wall);for(let i=0;i<rh;i+=8)r(x+1,y+i+7,w-2,1,'#cdb98a');
+  if(b.church){r(x+w/2-1,y+4,2,10,C.ink);r(x+w/2-4,y+7,8,2,C.ink);g.fillStyle='#4a90c8';g.beginPath();g.arc(x+w/2,y+28,7,0,7);g.fill();g.fillStyle=C.ink;g.fillRect(x+w/2-7,y+28,14,1);g.fillRect(x+w/2,y+21,1,14)}
+  if(b.tower){r(x+6,y+6,20,20,C.white);r(x+6,y+6,20,1,C.ink);r(x+15,y+9,2,8,C.ink);r(x+15,y+15,7,2,C.ink)}}
+ else{r(x,y,w,rh,C.ink);r(x+1,y+1,w-2,rh-2,b.roof);for(let i=6;i<rh-4;i+=5)r(x+2,y+i,w-4,1,'rgba(0,0,0,.15)');r(x+1,y+1,w-2,2,'rgba(255,255,255,.25)');
+  r(x,wy,w,16,C.ink);r(x+1,wy,w-2,15,b.wall||C.white);r(x+1,wy+12,w-2,3,'rgba(0,0,0,.12)');
+  for(let i=0;i<b.w;i++){const tx=b.x+i;if(tx===b.dx)continue;const wx=x+i*16;
+   if(b.portici){r(wx+2,wy+3,12,13,'#6a4a2a');r(wx+3,wy+4,10,12,'#3a2a1a');r(wx+2,wy+3,12,2,b.wall||C.white)}else{r(wx+4,wy+3,8,8,C.ink);r(wx+5,wy+4,6,6,'#7ab8e8');r(wx+5,wy+4,2,2,C.white)}}
+  if(b.stripe)for(let i=0;i<w-2;i+=4)r(x+1+i,wy,2,3,b.stripe[1]);
+  if(b.awn)for(let i=0;i<w-2;i+=4)r(x+1+i,wy,4,4,(i/4)%2?C.white:b.awn)}
+ const dx=x+(b.dx-b.x)*16;r(dx+3,wy+2,10,14,C.ink);r(dx+4,wy+3,8,13,'#8a5a32');r(dx+4,wy+3,8,1,'#b07a4a');r(dx+10,wy+9,1,2,C.yel);
+ if(b.l){const lw=b.l.length*8+6,lx=x+Math.round((w-lw)/2),ly=b.church?wy-12:wy-13;r(lx,ly,lw,12,C.ink);r(lx+1,ly+1,lw-2,10,b.sb||'#fbf3dc');txt(b.l,lx+3,ly+10,b.sf||C.ink)}}
+function drawWorld(){
+ const cx=Math.max(0,Math.min(MW*16-160,P.px-72)),cy=Math.max(0,Math.min(MH*16-144,P.py-64));
+ const x0=cx>>4,y0=cy>>4;
+ for(let y=y0;y<=y0+9;y++)for(let x=x0;x<=x0+10;x++){if(y>=MH||x>=MW)continue;const t=M[y][x];
+  if(hidden(x)){g.drawImage(T.fog,x*16-cx,y*16-cy);if((x*3+y)%7===0)txt('?',x*16-cx+4,y*16-cy+12,C.fogD);continue}
+  g.drawImage(t==='G'&&S.vaste?T['_']:T[t],x*16-cx,y*16-cy)}
+ B.forEach(b=>{if(!hidden(b.x))drawB(b,cx,cy)});
+ for(let y=y0;y<=y0+9&&y<MH;y++)for(let x=x0;x<=x0+10&&x<MW;x++)if(M[y][x]==='F'&&(x===12)){g.fillStyle=C.white;g.fillRect(x*16-cx,y*16-cy,2,16)}
+ if(S.done)luminarie(cx,cy);
+ NPC.forEach(n=>{if(!hidden(n.x))person(n.x*16-cx,n.y*16-cy,n.dir,0,n.st)});
+ drawGina(GINA.px-cx,GINA.py-cy);
+ NPC.forEach(n=>{if(!hidden(n.x)&&qNext(n.id))mark(n.x*16-cx,n.y*16-cy)});if(qNext('gina'))mark(GINA.px-cx,GINA.py-cy-4);
+ person(P.px-cx,P.py-cy,P.dir,P.mv&&P.mv<8?1:0,PLAYER);
+ const zone=P.x>=VX?'VASTE':'POGGIARDO';g.fillStyle='rgba(34,48,58,.75)';g.fillRect(0,0,zone.length*8+8,12);txt(zone,4,10,C.white);if(following()){const t='GINA '+Math.ceil((GINA.follow-frame)/60)+'s';g.fillStyle='rgba(216,58,58,.85)';g.fillRect(160-t.length*8-8,0,t.length*8+8,12);txt(t,160-t.length*8-4,10,C.white)}}
+function worldUpdate(k){
+ if(P.mv){const[dx,dy]=DV[P.dir],sp=frame<fastUntil&&P.mv%4===0?4:2;P.px+=dx*sp;P.py+=dy*sp;P.mv-=sp;if(!P.mv){const was=tile(P.x,P.y);P.x+=dx;P.y+=dy;P.px=P.x*16;P.py=P.y*16;afterStep(was)}return}
+ if(k==='start'||k==='select'){mode='menu';mtab=k==='select'?1:0;menuIx=0;beep(520);return}
+ if(k==='a'){const[dx,dy]=DV[P.dir],tx=P.x+dx,ty=P.y+dy,key=tx+','+ty,n=npcAt(tx,ty);
+  if(n){if(n!==GINA)n.dir={up:'down',down:'up',left:'right',right:'left'}[P.dir];if(questTalk(n.id))return;if(n.fn)n.fn(n);else say(n.lines.map((l,i)=>i?l:n.name+': '+l));return}
+  if(DOORS[key]&&!hidden(tx)){const b=DOORS[key];say(b.t);if(b.heal){S.hp=MAXHP;save()}return}
+  if(SIGNS[key]&&!hidden(tx)){say(SIGNS[key]);return}
+  if(tile(tx,ty)==='G'&&!S.vaste){guardiano();return}return}
+ for(const d of ['up','down','left','right'])if(held.has(d)){P.dir=d;const[dx,dy]=DV[d];if(!solid(P.x+dx,P.y+dy))P.mv=16;else if(frame%16===0)beep(110,.04);break}}
+function afterStep(was){if(tile(P.x,P.y)==='F'&&was!=='F'){say(['UN TIZIO: èèèèè vagnone, vidi se essi dallu campo!']);return}if(tile(P.x,P.y)===','&&Math.random()<.14)startBattle(P.x>=VX?'vaste':'pog')}
+function adrian(){say(['A.: Ciao! Vuoi una pizza buona buona?'],s=>{if(s===0){S.hp=MAXHP;save();jingle([523,659,784]);say(['Ecco la pizza, appena sfornata!','ULIVELLO ha mangiato di gusto: energia al massimo!'])}else say(['A.: Peccato! Ripassa stasera, il forno è sempre acceso.'])},true)}
+function salvatore(){say(['S.: Benvenuto al Caffè Borghese, sono il proprietario!','Ti va una bella tagliata di cavallo?'],s=>{if(s===0){S.hp=MAXHP;save();jingle([392,523,659]);say(['Che tagliata! ULIVELLO è pieno di forze.','Energia al massimo!'])}else say(['S.: Va bene, sarà per la prossima!'])},true)}
+function roberta(){say(['R.: Ti preparo un caffè?'],s=>{if(s===0){fastUntil=frame+60*45;jingle([659,880,1047]);say(['Ecco il caffè di R.!','Ti senti carico: per un po\' cammini il doppio più veloce!'])}else say(['R.: Quando vuoi, sono qui!'])},true)}
+/* ---------- storia e missioni ---------- */
+const QUESTS=[
+{id:'intro',t:'Il nonno ti cerca',hint:'Vai dal nonno in Piazza Umberto I.',steps:[
+ {n:'nonno',d:['NONNO: Eccoti, {N}! Stasera c\'è la festa in piazza e mezzo paese è nel pallone.','Stanotte lo Scazzamurrieddhu ha fatto dispetti dappertutto: dispense vuote, caffè rovesciati, giornali e caramelle spariti...','Fammi un favore: aiuta la gente del paese. Chi ha bisogno di te ha un ! giallo sopra la testa.','Quando avrai sistemato tutto torna qui: dobbiamo fare i conti con quel folletto!']}]},
+{id:'spesa',t:'Spesa al Borghese',hint:'Parla con S. davanti al Caffè Borghese.',steps:[
+ {n:'sal',d:['S.: {N}, sei capitato a fagiolo! Lo Scazzamurrieddhu mi ha svuotato la dispensa.','Mi fai la spesa alla Conad? La cassiera sa già cosa mi serve.'],obj:'Ritira la spesa alla Conad.'},
+ {n:'cass',d:['CASSIERA: Ah, la spesa per il Borghese! Eccola, tutta pronta.'],item:'Busta della spesa',obj:'Porta la spesa a S. al Caffè Borghese.'},
+ {n:'sal',d:['S.: Grazie, {N}! Stasera alla festa la tagliata la offro io.','Intanto prendi questi, per il viaggio.'],rw:{pit:3}}]},
+{id:'caffe',t:'Caffè per Lisa',hint:'Parla con R. davanti al Caffè Borghese.',steps:[
+ {n:'rob',d:['R.: Lisa è al campo da stamattina e lo Scazzamurrieddhu le ha rovesciato il thermos!','Portale questo caffè... ma corri, che si fredda!'],item:'Caffè per Lisa',obj:'Porta il caffè a Lisa al campo sportivo.'},
+ {n:'lisa',d:['LISA: Un caffè! {N}, mi hai salvato l\'allenamento.','Tieni il fischietto della squadra: con quello le creature ti lasciano scappare sempre.'],rw:{fisch:1}}]},
+{id:'caramelle',t:'Caramelle Inter',hint:'Parla con la tifosa davanti all\'Inter club.',steps:[
+ {n:'inter',d:['TIFOSA: Lo Scazzamurrieddhu si è mangiato tutte le caramelle per la partita di stasera!','Me ne prendi un pacchetto al tabacchi in piazza?'],obj:'Compra le caramelle al tabacchi in piazza.'},
+ {n:'tab',d:['TABACCAIO: Caramelle per l\'Inter club? Ecco le ultime rimaste.'],item:'Pacchetto di caramelle',obj:'Porta le caramelle all\'Inter club.'},
+ {n:'inter',d:['TIFOSA: Grazie, {N}! Stasera si tifa con la bocca dolce. Forza Inter!']}]},
+{id:'giornale',t:'Giornale Comune',hint:'Parla con l\'impiegato davanti al Municipio.',steps:[
+ {n:'imp',d:['IMPIEGATO: Stamattina il giornale non è arrivato... scommetto che c\'entra quel folletto.','Me ne prendi una copia al tabacchi? Devo controllare il programma della festa.'],obj:'Prendi il giornale al tabacchi.'},
+ {n:'tab',d:['TABACCAIO: Il giornale per il Comune? L\'ho trovato sotto il bancone, tutto stropicciato!'],item:'Giornale',obj:'Porta il giornale al Municipio.'},
+ {n:'imp',d:['IMPIEGATO: Perfetto! La festa è confermata: stasera in Piazza Umberto I.']}]},
+{id:'pizza',t:'Pizza al museo',hint:'Parla con A. davanti a Takos.',steps:[
+ {n:'adr',d:['A.: La guida del museo ha ordinato una pizza, ma il fattorino è sparito... proprio come lo Scazzamurrieddhu!','Gliela porti tu? È vicino al museo, sotto la Villa Episcopo.'],item:'Pizza buona buona',obj:'Porta la pizza alla guida del museo.'},
+ {n:'guida',d:['GUIDA: Che profumo! Grazie, {N}.','Ti dico un segreto: gli Scazzamurrieddhi adorano l\'erba alta del boschetto e quella dietro l\'Inter club.'],rw:{pit:1}}]},
+{id:'gina',t:'Colazione di Gina',hint:'Parla con A. davanti ai Portici DOC.',steps:[
+ {n:'ant',d:['A.: Gina è passata con la faccia affamata, ma è scappata prima che le dessi il cornetto.','Trovala tu e daglielo, per favore!'],item:'Cornetto per Gina',obj:'Trova Gina e dalle il cornetto.'},
+ {n:'gina',d:['Gina annusa il cornetto... e lo divora in un boccone!','Scodinzola tutta contenta: adesso ti segue per un po\'.'],rw:{follow:1}}]},
+{id:'finale',t:'Folletto al nonno',hint:'Torna dal nonno in Piazza Umberto I.',steps:[
+ {n:'nonno',d:['NONNO: {N}, tutto il paese parla di te! Hai rimesso a posto i guai del folletto.','Adesso viene il bello: cattura uno Scazzamurrieddhu e portamelo qui.','Cercalo nell\'erba alta. Quando lo incontri, scegli CATTURA e prendigli il cappello!'],obj:'Cattura uno Scazzamurrieddhu e portalo al nonno.'},
+ {n:'nonno',need:'sca',miss:['NONNO: Ancora niente Scazzamurrieddhu? Cercalo nell\'erba alta, e quando lo trovi scegli CATTURA!'],d:['NONNO: Eccolo qua, il birbante! Senza cappello è innocuo come un agnellino.','Lo Scazzamurrieddhu fa un inchino: "Scusate per i dispetti... volevo solo andare alla festa!"','NONNO: E allora che festa sia! Stasera tutto il paese è in piazza grazie a te, {N}.','Ah, un\'ultima cosa: dicono che a Vaste, al Parco dei Guerrieri, si nasconda un tesoro messapico. Ma per entrarci devi andarci di persona!']}]}];
+const qState=q=>(S.q&&S.q[q.id])||0;
+const qDone=q=>qState(q)>=q.steps.length;
+const doneCount=()=>QUESTS.filter(qDone).length;
+const errandsDone=()=>QUESTS.slice(1,7).every(qDone);
+function qAvail(q){if(q.id==='intro')return true;if(!qDone(QUESTS[0]))return false;if(q.id==='finale')return errandsDone();return true}
+function qNext(id){for(const q of QUESTS){if(!qAvail(q)||qDone(q))continue;if(q.steps[qState(q)].n===id)return q}return null}
+const fmt=t=>t.replace(/\{N\}/g,S.name||'AMICO');
+function questTalk(id){const q=qNext(id);if(!q)return false;const i=qState(q),st=q.steps[i];
+ if(st.need&&!S.caught.includes(st.need)){say(st.miss.map(fmt));return true}
+ say(st.d.map(fmt),()=>{S.q[q.id]=i+1;const rw=st.rw||{},msg=[];
+  if(st.item){msg.push('Hai ricevuto: '+st.item.toUpperCase()+'.');beep(988,.1)}
+  if(rw.pit){S.pit+=rw.pit;msg.push('Hai ricevuto '+rw.pit+(rw.pit>1?' PASTICCIOTTI.':' PASTICCIOTTO.'))}
+  if(rw.fisch){S.fisch=1;msg.push('Hai ricevuto il FISCHIETTO: in battaglia ora scappi sempre!')}
+  if(rw.follow){GINA.follow=frame+1800;GINA.path=[];GINA.heart=120}
+  if(qDone(q)){jingle([523,659,784,1047]);msg.push('MISSIONE COMPLETATA: '+q.t.toUpperCase()+'!  ★ '+doneCount()+'/'+QUESTS.length);
+   if(q.id==='finale'){S.done=1;msg.push('HAI COMPLETATO LA STORIA! Stasera Piazza Umberto I è in festa. Continua a esplorare e completa la Raccolta.')}
+   else if(q.id!=='intro'&&errandsDone())msg.push('Hai aiutato tutto il paese! Torna dal nonno in Piazza Umberto I.')}
+  save();updObj(true);if(msg.length)say(msg)});return true}
+function objective(){if(S.done)return 'Storia completata! Esplora e completa la Raccolta.';
+ if(!qDone(QUESTS[0]))return QUESTS[0].hint;
+ const act=QUESTS.filter(q=>qAvail(q)&&!qDone(q)&&qState(q)>0);
+ if(act.length)return act[0].steps[qState(act[0])-1].obj+(act.length>1?' (+'+(act.length-1)+' in corso)':'');
+ if(errandsDone())return QUESTS[7].hint;
+ return 'Cerca chi ha il ! giallo sopra la testa.'}
+const objEl=document.getElementById('obj');let objLast='';
+function updObj(force){const t='★ '+doneCount()+'/'+QUESTS.length+'  ·  '+(S.name?objective():'Premi A per iniziare.');if(force||t!==objLast){objLast=t;objEl.textContent=t}}
+function mark(px,py){const y=py-12+((frame>>4)%2);g.fillStyle=C.ink;g.fillRect(px+4,y,8,11);g.fillStyle=C.yel;g.fillRect(px+5,y+1,6,9);g.fillStyle=C.ink;g.fillRect(px+7,y+2,2,4);g.fillRect(px+7,y+7,2,2)}
+function drawQuests(){g.fillStyle='#f4ecd4';g.fillRect(0,0,160,144);g.fillStyle='#2a6ad8';g.fillRect(0,0,160,16);txt('MISSIONI ★'+doneCount()+'/'+QUESTS.length,6,12,C.white);tabArrows();
+ QUESTS.forEach((q,i)=>{const y=28+i*9,av=qAvail(q),dn=qDone(q),ac=av&&!dn&&qState(q)>0;
+  if(dn){g.fillStyle='#3a9a3a';g.fillRect(9,y-4,2,2);g.fillRect(11,y-2,2,2);g.fillRect(13,y-6,2,4)}else if(ac){g.fillStyle=C.yel;g.fillRect(9,y-6,5,5);g.fillStyle=C.ink;g.fillRect(9,y-6,5,1)}else if(av){g.fillStyle=C.ink;g.fillRect(9,y-6,5,5);g.fillStyle=C.white;g.fillRect(10,y-5,3,3)}
+  txt(av||dn?q.t:'?????????',18,y,dn?'#3a8a3a':av?C.ink:'#a09880')});
+ txt('>',2,28+menuIx*9,C.red);
+ const q=QUESTS[menuIx],d=qDone(q)?'Completata!':!qAvail(q)?'Ancora bloccata: prima aiuta gli altri.':qState(q)>0?q.steps[qState(q)-1].obj:q.hint;
+ box(0,102,160,42);wrap(fmt(d)).slice(0,3).forEach((l,i)=>txt(l,7,116+i*12))}
+function tabArrows(){g.fillStyle=C.white;g.fillRect(142,5,2,6);g.fillRect(140,7,2,2);g.fillRect(150,5,2,6);g.fillRect(152,7,2,2)}
+function luminarie(cx,cy){const cols=[C.red,C.yel,'#5ab4e8','#78c850'];[7,10].forEach(row=>{for(let x=10;x<=18;x++){const px=x*16+8-cx,py=row*16+2-cy;if(px<-8||px>168||py<-8||py>150)continue;g.fillStyle='rgba(34,48,58,.5)';g.fillRect(px-8,py,16,1);g.fillStyle=cols[(x+row+(frame>>4))%4];g.fillRect(px-1,py+1,3,3)}})}
+
+/* ---------- Gina, la cagnolina ---------- */
+const GWP=[[14,9],[4,12],[10,19],[18,20],[22,24],[16,26]];
+const GINA={id:'gina',x:5,y:18,px:80,py:288,dir:'left',path:[],wp:1,wait:900,heart:0,stuck:0,follow:0,name:'GINA',fn:gina};
+const following=()=>frame<GINA.follow;
+const gMoving=()=>GINA.px!==GINA.x*16||GINA.py!==GINA.y*16;
+function ginaPath(tx,ty){const prev={},k0=GINA.x+','+GINA.y,q=[[GINA.x,GINA.y]];prev[k0]=null;
+ while(q.length){const[x,y]=q.shift();if(x===tx&&y===ty)break;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(k in prev||SOLID.has(tile(nx,ny))||(tile(nx,ny)==='G'&&!S.vaste)||(nx>=VX&&!S.vaste)||NPC.some(n=>n.x===nx&&n.y===ny))continue;prev[k]=[x,y];q.push([nx,ny])}}
+ const out=[];let c=[tx,ty];if(!((tx+','+ty) in prev))return out;while(c&&!(c[0]===GINA.x&&c[1]===GINA.y)){out.unshift(c);c=prev[c[0]+','+c[1]]}return out}
+function ginaBlocked(x,y){if(x===P.x&&y===P.y)return true;if(P.mv){const[dx,dy]=DV[P.dir];if(x===P.x+dx&&y===P.y+dy)return true}return !!NPC.find(n=>n.x===x&&n.y===y)}
+function ginaStep(nx,ny){if(nx!==GINA.x)GINA.dir=nx>GINA.x?'right':'left';GINA.x=nx;GINA.y=ny}
+function ginaUpdate(){if(GINA.heart)GINA.heart--;
+ if(GINA.follow&&!following()){GINA.follow=0;GINA.heart=90;GINA.path=[];GINA.wait=120;if(!dlg)say(['Gina si è stancata di seguirti e torna a cercare briciole. Bau!'])}
+ if(dlg)return;
+ if(gMoving()){const sp=following()?2:1,tx=GINA.x*16,ty=GINA.y*16;GINA.px+=Math.sign(tx-GINA.px)*Math.min(sp,Math.abs(tx-GINA.px));GINA.py+=Math.sign(ty-GINA.py)*Math.min(sp,Math.abs(ty-GINA.py));return}
+ if(following()){if(Math.abs(P.x-GINA.x)+Math.abs(P.y-GINA.y)<=1)return;const pth=ginaPath(P.x,P.y);if(pth.length>1&&!ginaBlocked(...pth[0]))ginaStep(...pth[0]);return}
+ if(GINA.wait>0){GINA.wait--;return}
+ if(!GINA.path.length){const[tx,ty]=GWP[GINA.wp];GINA.path=ginaPath(tx,ty);if(!GINA.path.length){GINA.wp=(GINA.wp+1)%GWP.length;GINA.wait=180}return}
+ const[nx,ny]=GINA.path[0];if(ginaBlocked(nx,ny)){GINA.wait=20;if(++GINA.stuck>5){GINA.stuck=0;GINA.path=[];GINA.wp=(GINA.wp+1)%GWP.length}return}GINA.stuck=0;
+ GINA.path.shift();ginaStep(nx,ny);
+ if(!GINA.path.length){GINA.wp=(GINA.wp+1)%GWP.length;GINA.wait=300+Math.floor(Math.random()*180)}}
+function drawGina(px,py){if(px<-16||py<-16||px>160||py>144)return;g.save();if(GINA.dir==='left'){g.translate(px+16,py);g.scale(-1,1)}else g.translate(px,py);
+ const r=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a,b,w,h)},BR='#b8662a',st=gMoving()&&(frame>>2)%2,wag=(frame>>(following()?2:3))%2;
+ r(2,14,13,2,'rgba(0,0,0,.25)');r(0,4+wag,3,3,C.ink);r(1,5+wag,2,1,BR);
+ r(4,12,2,st?3:4,C.ink);r(10,st?11:12,2,4,C.ink);r(2,7,11,6,C.ink);r(3,8,9,4,C.white);r(6,8,4,3,BR);r(3,8,2,2,BR);
+ r(9,2,7,8,C.ink);r(10,3,5,6,C.white);r(10,2,3,5,BR);r(10,2,2,1,C.ink);r(13,5,1,1,C.ink);r(15,7,1,1,C.ink);r(12,8,2,1,'#e88a8a');r(9,9,5,2,C.red);r(11,10,1,1,C.yel);
+ g.restore();
+ if(GINA.heart&&(GINA.heart>>3)%2)heart(px+6,py-8);
+ else if((frame%240)<50){g.fillStyle=C.ink;g.fillRect(px+1,py-13,30,11);g.fillStyle=C.white;g.fillRect(px+2,py-12,28,9);g.fillStyle=C.ink;g.fillRect(px+6,py-3,2,2);txt('BAU',px+4,py-4);
+  if(frame%240===0)beep(520,.05,'square',.03)}}
+function heart(x,y){g.fillStyle=C.red;g.fillRect(x,y+1,2,2);g.fillRect(x+3,y+1,2,2);g.fillRect(x,y+2,5,2);g.fillRect(x+1,y+4,3,1);g.fillRect(x+2,y+5,1,1)}
+function gina(){GINA.dir=P.x<GINA.x?'left':'right';GINA.wait=Math.max(GINA.wait,60);
+ say(['È GINA, la cagnolina bianca e marrone che gira da un bar all\'altro in cerca di briciole.','Ti guarda scodinzolando. Cosa fai?'],s=>{
+  if(s===0){GINA.heart=120;jingle([784,988]);say(['Coccoli Gina dietro le orecchie.','Si sdraia a pancia in su: è felicissima!'])}
+  else if(s===1){GINA.heart=90;GINA.follow=frame+60*30;GINA.path=[];jingle([523,659,784]);say(['Le dai qualche briciola. Gina la spazzola in un secondo!','Adesso ti segue ovunque per 30 secondi!'])}
+  else say(['Gina ti guarda un attimo, poi torna a cercare briciole.'])},['COCCOLA','BRICIOLE','VAI VIA'])}
+NPC.forEach(n=>{n.id={NONNO:'nonno',CAMERIERE:'cam',TABACCAIO:'tab',FARMACISTA:'farm',CLIENTE:'cli',IMPIEGATO:'imp',CASSIERA:'cass','UN TIZIO':'tizio',LISA:'lisa',GUIDA:'guida',GUARDIANO:'guard',ARCHEOLOGA:'arch',SACRESTANO:'sacr','S.':'sal','R.':'rob',TIFOSA:'inter'}[n.name]||(n.fn===adrian?'adr':n.fn===pasticcere?'ant':n.st.stripe&&n.st.stripe[1]==='#f4f4f4'?'juve':'lecce')});
+function farmacista(){say(['FARMACISTA: Benvenuto alla Farmacia Palma!','Il tuo Ulivello ha la faccia stanca. Tieni, un ricostituente!'],()=>{S.hp=MAXHP;save();jingle([659,784,988]);say(['ULIVELLO è di nuovo in piena forma!'])})}
+function pasticcere(){if(S.pit>0)say(['A.: Benvenuto ai Portici! Hai ancora '+S.pit+' pasticciotti nella borsa.','E comunque... Forza Inter, sempre!']);
+ else{S.pit+=3;save();jingle([523,659,784]);say(['A.: Benvenuto ai Portici DOC! Sono il proprietario. E sì, sono interista!','Tieni, 3 pasticciotti caldi!','Hai ricevuto 3 PASTICCIOTTI. In battaglia curano la tua creatura.'])}}
+function guardiano(){if(S.vaste){say(['GUARDIANO: Il cancello è aperto. Buona esplorazione a Vaste!']);return}
+ say(['GUARDIANO: La strada per Vaste è chiusa.','Vai al Parco dei Guerrieri di persona e inquadra il QR: la mappa si allargherà!','(Demo) Vuoi simulare la scansione del QR?'],s=>{if(s===0)unlock()},true)}
+function unlock(){if(S.vaste){if(mode==='world'&&!dlg)say(['Vaste è già sbloccata!']);return}
+ S.vaste=true;save();reveal=VX*16;jingle([523,659,784,1047]);
+ if(mode==='world')say(['NUOVA ZONA SBLOCCATA: VASTE!','Il cancello a est, in fondo alla strada per il Parco dei Guerrieri, ora è aperto.'])}
+
+/* ---------- battaglia ---------- */
+function pick(pool){let tot=pool.reduce((a,b)=>a+b[1],0),r=Math.random()*tot;for(const[k,w]of pool){if((r-=w)<0)return k}return pool[0][0]}
+function startBattle(area){const k=pick(POOL[area]);const mh=16+Math.floor(Math.random()*8);
+ battle={k,hp:mh,max:mh,dh:mh,pdh:S.hp,menu:0,sub:null,shE:0,shP:0,busy:true};
+ if(!S.seen.includes(k)){S.seen.push(k);save()}
+ mode='battle';flash=36;jingle([392,330,392,330]);
+ setTimeout(()=>{say(['Ecco '+MON[k].n+' selvatico!','Vai, ULIVELLO!'],()=>battle.busy=false)},650)}
+const MOVES=[['RAMATA',4,7,1],['OLIO BOLLENTE',7,11,.7]];
+const EMOVES={sca:'DISPETTO',tar:'PIZZICA',pie:'SASSATA',mes:'LANCIA'};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function endBattle(){battle=null;mode='world';save()}
+function enemyTurn(){const Bt=battle,d=rnd(2,6);Bt.busy=true;
+ say([MON[Bt.k].n+' usa '+EMOVES[Bt.k]+'!'],()=>{S.hp=Math.max(0,S.hp-d);Bt.shP=12;beep(140,.12,'sawtooth');
+  setTimeout(()=>{if(S.hp<=0)say(['ULIVELLO è esausto!','Corri a casa a riposare...'],()=>{S.hp=MAXHP;Object.assign(P,{x:HOME.x,y:HOME.y,px:HOME.x*16,py:HOME.y*16,dir:'down'});endBattle()});else Bt.busy=false},350)})}
+function act(){const Bt=battle;
+ if(Bt.sub==='moves'){const m=MOVES[Bt.menu];Bt.sub=null;Bt.menu=0;Bt.busy=true;
+  say(['ULIVELLO usa '+m[0]+'!'],()=>{if(Math.random()>m[3]){say(['Mancato!'],enemyTurn);return}
+   Bt.hp=Math.max(0,Bt.hp-rnd(m[1],m[2]));Bt.shE=12;beep(220,.1,'sawtooth');
+   setTimeout(()=>{if(Bt.hp<=0)say([MON[Bt.k].n+' è KO!','ULIVELLO si sente più forte.'],endBattle);else enemyTurn()},350)});return}
+ const o=Bt.menu;
+ if(o===0){Bt.sub='moves';Bt.menu=0;return}
+ if(o===1){Bt.busy=true;const sca=Bt.k==='sca',ch=.25+.65*(1-Bt.hp/Bt.max);
+  say([sca?'Provi a prendergli il cappello rosso...':'Lanci la fiscella di vimini...','...  ...  ...'],()=>{
+   if(Math.random()<ch){if(!S.caught.includes(Bt.k))S.caught.push(Bt.k);save();jingle([523,659,784,1047]);
+    say([sca?'Preso! Senza cappello lo Scazzamurrieddhu ti segue.':MON[Bt.k].n+' è tuo!',MON[Bt.k].n+' è nella Raccolta. ('+S.caught.length+'/5)'],endBattle)}
+   else say([sca?'Ti è scappato tra le dita!':'Si è liberato!'],enemyTurn)});return}
+ if(o===2){if(S.pit<1){say(['Niente pasticciotti! Chiedili ad A., ai Portici DOC.']);return}
+  S.pit--;S.hp=Math.min(MAXHP,S.hp+15);Bt.busy=true;jingle([659,784]);say(['ULIVELLO mangia un pasticciotto. Che bontà!'],enemyTurn);return}
+ if(o===3){Bt.busy=true;if(S.fisch||Math.random()<.8)say(['Scappi via!'],endBattle);else say(['Non riesci a scappare!'],enemyTurn)}}
+function battleUpdate(k){const Bt=battle;if(flash||Bt.busy)return;
+ if(k==='b'&&Bt.sub){Bt.sub=null;Bt.menu=0;return}
+ if(k==='up')Bt.menu=Bt.sub?0:Bt.menu&1;if(k==='down')Bt.menu=Bt.sub?1:(Bt.menu|2)&3;
+ if(!Bt.sub){if(k==='left')Bt.menu&=2;if(k==='right')Bt.menu|=1}
+ if(k==='a'){beep(880,.03);act()}}
+function hpbar(x,y,h,m){const f=h/m;g.fillStyle=C.ink;g.fillRect(x,y,52,6);g.fillStyle=C.white;g.fillRect(x+1,y+1,50,4);g.fillStyle=f>.5?'#3cb44a':f>.2?'#f0b030':'#e03a3a';g.fillRect(x+1,y+1,Math.round(50*f),4)}
+function drawBattle(){const Bt=battle;
+ if(flash){g.fillStyle=(flash>>2)%2?C.ink:C.white;g.fillRect(0,0,160,144);flash--;return}
+ const gr=g.createLinearGradient(0,0,0,100);gr.addColorStop(0,'#bfe6f6');gr.addColorStop(1,'#eaf6d8');g.fillStyle=gr;g.fillRect(0,0,160,144);
+ Bt.dh+=(Bt.hp-Bt.dh)*.15;Bt.pdh+=(S.hp-Bt.pdh)*.15;
+ g.fillStyle='#8fcf6a';g.beginPath();g.ellipse(128,60,28,7,0,0,7);g.fill();g.beginPath();g.ellipse(34,96,30,7,0,0,7);g.fill();
+ const sx=Bt.shE&&(Bt.shE--%4<2)?3:0,px=Bt.shP&&(Bt.shP--%4<2)?3:0;
+ if(!(Bt.hp<=0&&!dlg))g.drawImage(SPR[Bt.k],108+sx,22,40,40);
+ g.save();g.translate(56+px,62);g.scale(-1,1);g.drawImage(SPR.uli,0,0,40,40);g.restore();
+ txt(MON[Bt.k].n,6,10);txt(MON[Bt.k].t,6,20,'#4a7ab0');hpbar(6,25,Bt.dh,Bt.max);
+ txt('ULIVELLO',66,72);hpbar(66,78,Bt.pdh,MAXHP);txt(Math.round(Bt.pdh)+'/'+MAXHP,66,94);
+ if(!dlg&&!Bt.busy){box(0,100,160,44);
+  if(Bt.sub){MOVES.forEach((m,i)=>txt(m[0],16,116+i*14));txt('>',7,116+Bt.menu*14,C.red)}
+  else{['LOTTA','CATTURA','DOLCI x'+S.pit,'FUGA'].forEach((s,i)=>txt(s,(i&1?92:16),116+(i>>1)*14));txt('>',(Bt.menu&1?83:7),116+(Bt.menu>>1)*14,C.red)}}}
+
+/* ---------- raccolta e titolo ---------- */
+const ORDER=['uli','sca','tar','pie','mes'];
+function menuUpdate(k){if(k==='b'||(k==='start'&&mtab===0)||(k==='select'&&mtab===1)){mode='world';return}if(k==='start'||k==='select'){mtab=k==='select'?1:0;menuIx=0;return}if(k==='left'||k==='right'){mtab^=1;menuIx=0;beep(520);return}const n=mtab?QUESTS.length:5;if(k==='up')menuIx=(menuIx+n-1)%n;if(k==='down')menuIx=(menuIx+1)%n}
+function drawMenu(){if(mtab===1)return drawQuests();g.fillStyle='#f4ecd4';g.fillRect(0,0,160,144);g.fillStyle='#d83a3a';g.fillRect(0,0,160,16);txt('RACCOLTA '+S.caught.length+'/5',6,12,C.white);tabArrows();
+ ORDER.forEach((k,i)=>{const seen=S.seen.includes(k),got=S.caught.includes(k);if(got){g.fillStyle=C.red;g.beginPath();g.arc(16,26+i*12,3,0,7);g.fill()}txt(seen?MON[k].n.slice(0,9):'?????????',24,30+i*12,seen?C.ink:'#a09880')});
+ txt('>',4,30+menuIx*12,C.red);const k=ORDER[menuIx];
+ box(114,20,40,40);if(S.seen.includes(k))g.drawImage(SPR[k],118,24,32,32);else txt('?',130,44);
+ box(0,92,160,52);const d=S.seen.includes(k)?MON[k].d:'Non l\'hai ancora incontrato.';wrap(d).slice(0,3).forEach((l,i)=>txt(l,7,108+i*12));txt('B: esci',100,88,'#8a7a5a')}
+function drawTitle(){const gr=g.createLinearGradient(0,0,0,100);gr.addColorStop(0,'#7cc8f0');gr.addColorStop(1,'#f8e0a0');g.fillStyle=gr;g.fillRect(0,0,160,144);
+ g.fillStyle=C.grass;g.fillRect(0,100,160,44);for(let x=0;x<160;x+=16)g.drawImage(T['O'],x,92);
+ g.font='12px '+FONT;txt('POGGIARDO',27,27,C.ink);txt('POGGIARDO',26,26,C.red);g.font='8px '+FONT;txt('EDIZIONE TASCABILE',8,40,'#2a4a8a');
+ const b=Math.round(Math.sin(frame/12)*3);g.drawImage(SPR.sca,56,46+b,48,48);
+ if(frame%60<40){box(36,116,88,20);txt('PREMI A',52,130)}}
+
+/* ---------- loop ---------- */
+function loop(){frame++;const k=press.shift();
+ if(dlg)dlgUpdate(k);
+ else if(mode==='title'){if(k==='a'||k==='start'){beep(660);if(!S.name)askName();else{mode='world';afterTitle(false)}}}
+ else if(mode==='name'){}
+ else if(mode==='world'){worldUpdate(k);ginaUpdate()}
+ else if(mode==='battle'&&battle)battleUpdate(k);
+ else if(mode==='menu')menuUpdate(k);
+ if(reveal>=0){reveal+=3;if(reveal>MW*16)reveal=-1}
+ g.font='8px '+FONT;
+ if(mode==='title'||mode==='name')drawTitle();else if(mode==='world')drawWorld();else if(mode==='battle'&&battle)drawBattle();else if(mode==='menu')drawMenu();
+ if(dlg&&!(mode==='battle'&&flash))drawDlg();
+ if(frame%15===0)updObj();
+ requestAnimationFrame(loop)}
+g.imageSmoothingEnabled=false;
+const go=()=>requestAnimationFrame(loop);
+(document.fonts&&document.fonts.load)?document.fonts.load('8px "Press Start 2P"').then(go,go):go();
+
+const nameBox=document.getElementById('nameBox'),nm=document.getElementById('nm');
+function askName(){mode='name';nameBox.hidden=false;nm.value='';setTimeout(()=>{try{nm.focus()}catch(e){}},60)}
+nameBox.addEventListener('submit',e=>{e.preventDefault();const v=(nm.value||'').toUpperCase().replace(/[^A-ZÀ-Ý' ]/g,'').trim().slice(0,10);if(!v){try{nm.focus()}catch(_){}return}S.name=v;save();nameBox.hidden=true;try{nm.blur()}catch(_){}mode='world';afterTitle(true)});
+function afterTitle(first){updObj(true);
+ if(pendingUnlock){pendingUnlock=false;S.vaste=false;unlock();say(['Hai inquadrato il QR di Vaste!','NUOVA ZONA SBLOCCATA: VASTE! Il cancello a est, sulla strada per il Parco dei Guerrieri, è aperto.']);return}
+ if(first)say(['Ciao '+S.name+'!','È sabato a Poggiardo e stasera c\'è la festa in piazza.','Ma stanotte lo Scazzamurrieddhu ha combinato dispetti in tutto il paese...','Il nonno ti aspetta in Piazza Umberto I: segui il ! giallo.','MISSIONI ti dice cosa fare, RACCOLTA mostra le tue creature. E qui accanto c\'è GINA, la cagnolina del paese!']);
+ else say(['Bentornato, '+S.name+'!',objective()])}
+/* ---------- pulsanti pagina ---------- */
+const shareBtn=document.getElementById('share'),shareMsg=document.getElementById('shareMsg'),URL0=location.href.split('#')[0];
+shareBtn.addEventListener('click',async()=>{const data={title:'Poggiardo Pixel',text:'Gioca a Poggiardo Pixel: aiuta il paese e cattura lo Scazzamurrieddhu!',url:URL0};
+ try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(URL0);shareMsg.textContent='Link copiato: incollalo dove vuoi.'}catch(e){shareMsg.textContent='Copia questo link: '+URL0}});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+const rst=document.getElementById('rst');let armed=false;
+rst.addEventListener('click',()=>{if(!armed){armed=true;rst.textContent='Sicuro? Clicca di nuovo';setTimeout(()=>{armed=false;rst.textContent='Ricomincia da capo'},3000);return}
+ try{localStorage.removeItem(KEY)}catch(e){}S=NEW();nameBox.hidden=true;GINA.follow=0;updObj(true);Object.assign(P,{x:HOME.x,y:HOME.y,px:HOME.x*16,py:HOME.y*16,dir:'down',mv:0});dlg=null;battle=null;reveal=-1;mode='title';armed=false;rst.textContent='Ricomincia da capo'});
+}
+</script>
+</body>
+</html>
